@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import {
   COLORS,
   DISTRICTS,
@@ -27,6 +27,8 @@ import {
 import { MAP_COPY } from "@/data/copy";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { DistrictInfoCard } from "@/components/ui/DistrictInfoCard";
+import { DistrictIllustration } from "@/components/map/DistrictIllustrations";
+import { MapAvatar, type AvatarState } from "@/components/map/MapAvatar";
 import { getAssetUrl } from "@/lib/assetPath";
 import {
   buildWalkPolyline,
@@ -36,8 +38,6 @@ import {
   getRoadNode,
   samplePolyline,
 } from "@/lib/roadGraph";
-
-type AvatarState = "idle" | "walking" | "lifted";
 
 interface CityMapPrototypeProps {
   locale: Locale;
@@ -99,6 +99,8 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
     "gate"
   );
   const [isCardOpen, setIsCardOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showFirstVisitHint, setShowFirstVisitHint] = useState(false);
   const [hoveredDistrictId, setHoveredDistrictId] = useState<string | null>(
     null
   );
@@ -166,6 +168,27 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
     return () => ro.disconnect();
   }, [hasInitializedView, zoom]);
 
+  // Show first-visit hint once unless previously dismissed
+  useEffect(() => {
+    try {
+      const seen = window.localStorage.getItem("career_city_map_hint_seen");
+      if (!seen) {
+        setShowFirstVisitHint(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const dismissHint = useCallback(() => {
+    setShowFirstVisitHint(false);
+    try {
+      window.localStorage.setItem("career_city_map_hint_seen", "1");
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
   // Restore avatar to last visited district when returning via ?from=<districtId>
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -188,11 +211,12 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
     };
   }, []);
 
-  // Escape key clears selection, closes card & clears route
+  // Escape key closes card, mobile menu & clears route
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsCardOpen(false);
+        setIsMobileMenuOpen(false);
         setActiveRoute([]);
       }
     };
@@ -278,6 +302,8 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
       const district = DISTRICTS.find((d) => d.id === districtId);
       if (!district) return;
 
+      dismissHint();
+      setIsMobileMenuOpen(false);
       stopWalkAnimation();
       const polyline = buildWalkPolyline(avatarPos, district.nodeId);
       setActiveRoute(polyline);
@@ -325,7 +351,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
 
       walkRafRef.current = requestAnimationFrame(tick);
     },
-    [avatarPos, prefersReducedMotion, stopWalkAnimation]
+    [avatarPos, dismissHint, prefersReducedMotion, stopWalkAnimation]
   );
 
   // Wheel zoom
@@ -377,6 +403,8 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
     (e: React.PointerEvent<SVGGElement>) => {
       e.stopPropagation();
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      dismissHint();
+      setIsMobileMenuOpen(false);
       stopWalkAnimation();
       containerRef.current?.setPointerCapture(e.pointerId);
       activePointersRef.current.set(e.pointerId, {
@@ -387,7 +415,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
       setAvatarState("lifted");
       setActiveRoute([]);
     },
-    [stopWalkAnimation]
+    [dismissHint, stopWalkAnimation]
   );
 
   const handleCanvasPointerMove = useCallback(
@@ -503,21 +531,22 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
 
   return (
     <div className="relative h-dvh w-screen overflow-hidden bg-[#E8EDE4] text-[#1F2A37]">
-      {/* Minimal Top Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-4 py-2 shadow-sm backdrop-blur">
-          <span className="font-display text-base font-bold tracking-tight sm:text-lg">
-            {copy.siteTitle}
+      {/* Top Bar (Responsive: 360px mobile menu + desktop inline controls) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <div className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur sm:px-4">
+          <span className="font-display text-base font-bold tracking-tight sm:hidden">
+            {copy.shortTitle}
           </span>
-          <span className="hidden rounded-full bg-[#E8EDE4] px-2.5 py-0.5 text-xs font-semibold text-[#1F2A37] sm:inline-block">
-            {copy.prototypeBadge}
+          <span className="hidden font-display text-base font-bold tracking-tight sm:inline sm:text-lg">
+            {copy.siteTitle}
           </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
+        {/* Desktop controls */}
+        <div className="pointer-events-auto hidden items-center gap-2 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur sm:flex">
           <Link
             href={quickViewHref}
-            className="inline-flex min-h-9 items-center rounded-lg bg-[#1F2A37] px-3 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
             {portfolio.ui.quickView}
           </Link>
@@ -526,7 +555,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               href={cvHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center rounded-lg border border-[#1F2A37]/20 px-3 py-1.5 text-sm font-semibold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#1F2A37]/20 px-3.5 py-2 text-sm font-semibold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
             >
               {portfolio.ui.downloadCv}
             </a>
@@ -534,7 +563,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
           <div className="flex items-center gap-1 border-l border-[#1F2A37]/15 pl-2">
             <Link
               href="/"
-              className={`rounded-md px-2.5 py-1 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-sm font-semibold transition-colors ${
                 locale === "en"
                   ? "bg-[#C2255C] text-white"
                   : "text-[#1F2A37] hover:bg-[#E8EDE4]"
@@ -544,7 +573,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
             </Link>
             <Link
               href="/id"
-              className={`rounded-md px-2.5 py-1 text-sm font-semibold transition-colors ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-sm font-semibold transition-colors ${
                 locale === "id"
                   ? "bg-[#C2255C] text-white"
                   : "text-[#1F2A37] hover:bg-[#E8EDE4]"
@@ -554,7 +583,88 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
             </Link>
           </div>
         </div>
+
+        {/* Mobile controls (360px friendly, >= 44px touch targets) */}
+        <div className="pointer-events-auto relative flex items-center gap-1.5 sm:hidden">
+          <Link
+            href={quickViewHref}
+            className="inline-flex min-h-11 items-center rounded-xl bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white shadow-sm"
+          >
+            {portfolio.ui.quickView}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label={copy.menuLabel}
+            aria-expanded={isMobileMenuOpen}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#1F2A37]/15 bg-white/95 text-lg font-bold text-[#1F2A37] shadow-sm backdrop-blur"
+          >
+            {isMobileMenuOpen ? "✕" : "≡"}
+          </button>
+
+          {isMobileMenuOpen && (
+            <div className="absolute right-0 top-13 z-40 w-48 rounded-2xl border border-[#1F2A37]/15 bg-white p-3 shadow-lg">
+              <p className="px-1 text-xs font-bold uppercase tracking-wider text-[#1F2A37]/60">
+                {copy.languageLabel}
+              </p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                <Link
+                  href="/"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-bold ${
+                    locale === "en"
+                      ? "bg-[#C2255C] text-white"
+                      : "bg-[#E8EDE4] text-[#1F2A37]"
+                  }`}
+                >
+                  EN
+                </Link>
+                <Link
+                  href="/id"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-bold ${
+                    locale === "id"
+                      ? "bg-[#C2255C] text-white"
+                      : "bg-[#E8EDE4] text-[#1F2A37]"
+                  }`}
+                >
+                  ID
+                </Link>
+              </div>
+              {cvHref && (
+                <a
+                  href={cvHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#1F2A37]/20 text-sm font-bold text-[#1F2A37]"
+                >
+                  {portfolio.ui.downloadCv}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
       </header>
+
+      {/* First-visit Hint */}
+      {showFirstVisitHint && (
+        <div className="pointer-events-none fixed inset-x-3 top-18 z-20 flex justify-center sm:top-20">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#1F2A37]/20 bg-white/95 py-1 pl-3.5 pr-1 shadow-md backdrop-blur">
+            <span className="text-sm font-semibold text-[#1F2A37]">
+              {copy.hint}
+            </span>
+            <button
+              type="button"
+              onClick={dismissHint}
+              aria-label={portfolio.ui.closeCard}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-[#1F2A37]/70 hover:bg-[#E8EDE4]"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Interactive Map Canvas */}
       <div
@@ -582,25 +692,90 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               fill={COLORS.land}
             />
 
-            {/* Subtle simple park & water blocks for spatial orientation (no illustrations) */}
-            <rect
-              x={140}
-              y={120}
-              width={360}
-              height={220}
-              rx={24}
-              fill={COLORS.park}
-              opacity={0.7}
-            />
-            <rect
-              x={1960}
-              y={130}
-              width={280}
-              height={240}
-              rx={24}
-              fill={COLORS.water}
-              opacity={0.65}
-            />
+            {/* Parks (#BFD8B8) and Water (#9CCBD9) — flat city scenery */}
+            <g aria-hidden="true">
+              {/* Northwest park */}
+              <rect
+                x={120}
+                y={100}
+                width={380}
+                height={230}
+                rx={28}
+                fill={COLORS.park}
+              />
+              {[
+                { tx: 190, ty: 170 },
+                { tx: 290, ty: 145 },
+                { tx: 390, ty: 210 },
+                { tx: 240, ty: 265 },
+              ].map((tree) => (
+                <g key={`${tree.tx}-${tree.ty}`}>
+                  <circle
+                    cx={tree.tx}
+                    cy={tree.ty}
+                    r={24}
+                    fill={COLORS.land}
+                    stroke={COLORS.ink}
+                    strokeOpacity={0.25}
+                    strokeWidth={3}
+                  />
+                  <circle
+                    cx={tree.tx}
+                    cy={tree.ty}
+                    r={14}
+                    fill={COLORS.park}
+                    stroke={COLORS.ink}
+                    strokeOpacity={0.3}
+                    strokeWidth={2}
+                  />
+                </g>
+              ))}
+
+              {/* Central green median near City Hall */}
+              <rect
+                x={920}
+                y={220}
+                width={390}
+                height={140}
+                rx={24}
+                fill={COLORS.park}
+                opacity={0.85}
+              />
+
+              {/* Eastern canal / lake */}
+              <path
+                d="M 2040 80 C 2160 150, 2120 260, 2240 340 L 2340 340 L 2340 80 Z"
+                fill={COLORS.water}
+              />
+              <rect
+                x={1940}
+                y={100}
+                width={290}
+                height={220}
+                rx={32}
+                fill={COLORS.water}
+              />
+
+              {/* Southwest pond */}
+              <rect
+                x={150}
+                y={820}
+                width={340}
+                height={210}
+                rx={36}
+                fill={COLORS.water}
+                opacity={0.9}
+              />
+              <rect
+                x={1320}
+                y={830}
+                width={360}
+                height={190}
+                rx={28}
+                fill={COLORS.park}
+                opacity={0.85}
+              />
+            </g>
 
             {/* City Boundary Outline */}
             <rect
@@ -686,12 +861,14 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               />
             )}
 
-            {/* Simple District Boxes */}
+            {/* Flat Building Illustrations & Readable Labels */}
             {DISTRICTS.map((district) => {
               const label = copy.districts[district.id];
               const isSelected = selectedDistrictId === district.id;
               const isHovered = hoveredDistrictId === district.id;
               const node = nodeLookup.get(district.nodeId);
+              const isBusStop = district.id.startsWith("bus_");
+              const labelY = district.y + district.height - 20;
 
               return (
                 <g
@@ -715,23 +892,36 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   }}
                   className="cursor-pointer outline-none focus-visible:outline-none"
                 >
+                  {/* Selection / hover highlight halo */}
+                  {(isHovered || isSelected) && (
+                    <rect
+                      x={district.x - 10}
+                      y={district.y - 10}
+                      width={district.width + 20}
+                      height={district.height + 20}
+                      rx={22}
+                      fill={COLORS.accent}
+                      fillOpacity={isHovered ? 0.14 : 0.08}
+                      stroke={COLORS.accent}
+                      strokeWidth={4}
+                      strokeDasharray={isHovered ? "10 6" : undefined}
+                    />
+                  )}
+
+                  {/* Hit area so clicking anywhere on the district box works */}
                   <rect
                     x={district.x}
                     y={district.y}
                     width={district.width}
                     height={district.height}
                     rx={16}
-                    fill={
-                      isHovered
-                        ? "#FCE8EF"
-                        : isSelected
-                          ? "#FFF5F8"
-                          : COLORS.road
-                    }
-                    stroke={
-                      isHovered || isSelected ? COLORS.accent : COLORS.ink
-                    }
-                    strokeWidth={isHovered || isSelected ? 5 : 3}
+                    fill="transparent"
+                  />
+
+                  <DistrictIllustration
+                    district={district}
+                    isSelected={isSelected}
+                    isHovered={isHovered}
                   />
 
                   {/* Road entry dot */}
@@ -739,87 +929,49 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                     <circle
                       cx={node.x}
                       cy={node.y}
-                      r={8}
+                      r={9}
                       fill={isSelected ? COLORS.accent : COLORS.ink}
-                      opacity={isSelected ? 1 : 0.4}
+                      stroke={COLORS.road}
+                      strokeWidth={2.5}
+                      opacity={isSelected ? 1 : 0.55}
                     />
                   )}
 
+                  {/* High-contrast label plate, readable at 0.6x zoom */}
+                  <rect
+                    x={district.x + district.width / 2 - (isBusStop ? 102 : 126)}
+                    y={labelY - 22}
+                    width={isBusStop ? 204 : 252}
+                    height={36}
+                    rx={10}
+                    fill={isSelected || isHovered ? COLORS.accent : COLORS.road}
+                    stroke={isSelected || isHovered ? COLORS.accent : COLORS.ink}
+                    strokeWidth={3}
+                  />
                   <text
                     x={district.x + district.width / 2}
-                    y={district.y + district.height / 2 - 6}
+                    y={labelY + 3}
                     textAnchor="middle"
-                    fill={COLORS.ink}
-                    fontSize={district.isMajor ? 28 : 22}
+                    fill={isSelected || isHovered ? COLORS.road : COLORS.ink}
+                    fontSize={isBusStop ? 20 : 23}
                     fontWeight={700}
                     className="font-display pointer-events-none"
                   >
                     {label?.name ?? district.id}
                   </text>
-                  <text
-                    x={district.x + district.width / 2}
-                    y={district.y + district.height / 2 + 24}
-                    textAnchor="middle"
-                    fill={COLORS.ink}
-                    opacity={0.7}
-                    fontSize={18}
-                    fontWeight={600}
-                    className="pointer-events-none"
-                  >
-                    {label?.subtitle ?? ""}
-                  </text>
                 </g>
               );
             })}
 
-            {/* Draggable Circle Avatar */}
-            <g
-              transform={`translate(${avatarPos.x}, ${avatarPos.y})`}
+            {/* Flat Character Avatar (idle, lifted, walking) */}
+            <MapAvatar
+              x={avatarPos.x}
+              y={avatarPos.y}
+              state={avatarState}
+              stateLabel={copy.avatarStates[avatarState]}
+              prefersReducedMotion={prefersReducedMotion}
               onPointerDown={handleAvatarPointerDown}
-              className={
-                avatarState === "lifted"
-                  ? "cursor-grabbing"
-                  : "cursor-grab"
-              }
-              role="slider"
-              aria-label="Avatar"
-              aria-valuetext={copy.avatarStates[avatarState]}
-            >
-              {/* Invisible larger hit target for >= 44px touch area */}
-              <circle cx={0} cy={0} r={42} fill="transparent" />
-
-              {/* Shadow when lifted */}
-              <motion.circle
-                cx={0}
-                cy={avatarState === "lifted" ? 14 : 5}
-                r={avatarState === "lifted" ? 24 : 20}
-                fill={COLORS.ink}
-                animate={{
-                  opacity: avatarState === "lifted" ? 0.25 : 0.14,
-                  scale: avatarState === "lifted" ? 1.15 : 1,
-                }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
-              />
-
-              {/* Avatar Circle */}
-              <motion.circle
-                cx={0}
-                cy={avatarState === "lifted" ? -10 : 0}
-                r={22}
-                fill={COLORS.accent}
-                stroke={COLORS.road}
-                strokeWidth={5}
-                animate={{
-                  scale:
-                    avatarState === "lifted"
-                      ? 1.18
-                      : avatarState === "walking"
-                        ? 1.05
-                        : 1,
-                }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
-              />
-            </g>
+            />
           </g>
         </svg>
       </div>

@@ -46,7 +46,7 @@ export function DistrictDetailView({
             <div className="flex items-center gap-1 rounded-xl border border-[#1F2A37]/15 p-1">
               <Link
                 href={enHref}
-                className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-sm font-semibold transition-colors ${
                   locale === "en"
                     ? "bg-[#C2255C] text-white"
                     : "text-[#1F2A37] hover:bg-[#E8EDE4]"
@@ -56,7 +56,7 @@ export function DistrictDetailView({
               </Link>
               <Link
                 href={idHref}
-                className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2.5 text-sm font-semibold transition-colors ${
                   locale === "id"
                     ? "bg-[#C2255C] text-white"
                     : "text-[#1F2A37] hover:bg-[#E8EDE4]"

@@ -24,7 +24,7 @@ export function DistrictInfoCard({
       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
       aria-label={card.title}
-      className="pointer-events-auto fixed inset-x-3 bottom-20 z-30 rounded-2xl border-2 border-[#1F2A37] bg-white p-4 shadow-lg sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-20 sm:w-80 sm:p-5"
+      className="pointer-events-auto fixed inset-x-3 bottom-3 z-40 rounded-2xl border-2 border-[#1F2A37] bg-white p-4 shadow-lg sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-20 sm:w-80 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-display text-lg font-bold leading-snug text-[#1F2A37]">

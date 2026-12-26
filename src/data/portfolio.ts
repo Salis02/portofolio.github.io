@@ -582,7 +582,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioData> = {
       role: "Fullstack Engineer",
       location: "Yogyakarta, Indonesia",
       summary:
-        "Fullstack Engineer dengan pengalaman 2+ tahun (termasuk magang) membangun dan memodernisasi sistem produksi di bidang layanan kesehatan, fintech, dan sistem internal perusahaan. Saat ini menangani sekitar 40 modul Sistem Informasi Manajemen Rumah Sakit (SIMRS) yang disesuaikan untuk dua rumah sakit. Kuat di Laravel, React/Next.js, dan PostgreSQL, dengan pengalaman langsung mulai dari perancangan database hingga deployment berbasis Docker.",
+        "Fullstack Engineer dengan pengalaman lebih dari 2 tahun (termasuk magang) membangun dan memodernisasi sistem produksi di bidang kesehatan, fintech, dan sistem internal perusahaan. Saat ini menangani sekitar 40 modul Sistem Informasi Manajemen Rumah Sakit (SIMRS) yang disesuaikan untuk dua rumah sakit. Terbiasa dengan Laravel, React/Next.js, dan PostgreSQL, mulai dari perancangan database hingga deployment berbasis Docker.",
     },
     ui: {
       backToMap: "Kembali ke peta",
@@ -601,14 +601,14 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioData> = {
       educationLabel: "Pendidikan",
       quickViewTitle: "Quick View",
       quickViewSubtitle:
-        "Seluruh isi portofolio dalam satu halaman ringkas. Ingin menjelajah? Kembali ke peta kapan saja.",
+        "Seluruh isi portofolio dalam satu halaman yang mudah dibaca. Ingin menjelajah? Kembali ke peta kapan saja.",
       sections: {
         about: "Tentang Saya",
         journey: "Pengalaman Kerja",
         officeProjects: "Project Kantor (Tersamar)",
         personalProjects: "Project Pribadi & Akademik",
         otherProjects: "Project Lainnya",
-        skills: "Skill",
+        skills: "Keahlian",
         contact: "Kontak & Tautan",
       },
     },
@@ -725,7 +725,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioData> = {
         title: "Balai Kota — Tentang Saya",
         subtitle: "Salis Nizar Qomaruzaman · Fullstack Engineer",
         intro:
-          "Fullstack Engineer dengan pengalaman 2+ tahun (termasuk magang) membangun dan memodernisasi sistem produksi di bidang layanan kesehatan, fintech, dan sistem internal perusahaan.",
+          "Fullstack Engineer dengan pengalaman lebih dari 2 tahun (termasuk magang) membangun dan memodernisasi sistem produksi di bidang kesehatan, fintech, dan sistem internal perusahaan.",
         aboutDetails: {
           educationTitle: "Pendidikan",
           educationItems: [
@@ -928,8 +928,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioData> = {
         id: "journey",
         mapDistrictId: "bus_soko",
         title: "Jalur Bus — Pengalaman Kerja",
-        subtitle: "Dibaca dari halte terlama ke terbaru",
-        intro: "Perjalanan karier di sepanjang Jalur Bus bagian selatan.",
+        subtitle: "Diurutkan dari pengalaman terlama ke terbaru",
+        intro: "Perjalanan karier di sepanjang Jalur Bus di sisi selatan kota.",
         experiences: [
           {
             id: "soko",

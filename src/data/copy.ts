@@ -7,8 +7,11 @@ export interface DistrictLabel {
 
 export interface MapCopy {
   siteTitle: string;
+  shortTitle: string;
   prototypeBadge: string;
   hint: string;
+  menuLabel: string;
+  languageLabel: string;
   busRouteLabel: string;
   zoomInLabel: string;
   zoomOutLabel: string;
@@ -25,8 +28,11 @@ export interface MapCopy {
 export const MAP_COPY: Record<Locale, MapCopy> = {
   en: {
     siteTitle: "Salis Nizar — Career City Map",
-    prototypeBadge: "Stage 1 Prototype",
-    hint: "Drag the avatar or tap a district",
+    shortTitle: "Salis Nizar",
+    prototypeBadge: "Stage 3",
+    hint: "Drag the avatar or tap a place",
+    menuLabel: "Open menu",
+    languageLabel: "Language",
     busRouteLabel: "Bus Route (Experience)",
     zoomInLabel: "Zoom in",
     zoomOutLabel: "Zoom out",
@@ -54,8 +60,11 @@ export const MAP_COPY: Record<Locale, MapCopy> = {
   },
   id: {
     siteTitle: "Salis Nizar — Peta Kota Karier",
-    prototypeBadge: "Prototipe Tahap 1",
-    hint: "Seret avatar atau ketuk sebuah distrik",
+    shortTitle: "Salis Nizar",
+    prototypeBadge: "Tahap 3",
+    hint: "Seret avatar atau ketuk sebuah tempat",
+    menuLabel: "Buka menu",
+    languageLabel: "Bahasa",
     busRouteLabel: "Jalur Bus (Pengalaman)",
     zoomInLabel: "Perbesar",
     zoomOutLabel: "Perkecil",

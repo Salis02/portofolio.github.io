@@ -26,6 +26,8 @@ Ukuran dunia peta 2400 × 1600 unit SVG. Zoom dibatasi 0,6x sampai 2x, dan geser
 
 ## Warna dan huruf
 
+**Mode terang**
+
 | Peran | Warna |
 | --- | --- |
 | Daratan | #E8EDE4 |
@@ -34,6 +36,20 @@ Ukuran dunia peta 2400 × 1600 unit SVG. Zoom dibatasi 0,6x sampai 2x, dan geser
 | Air | #9CCBD9 |
 | Teks dan garis | #1F2A37 |
 | Rute, pin, dan tombol | #C2255C |
+
+**Mode gelap (suasana malam)**
+
+| Peran | Warna |
+| --- | --- |
+| Daratan | #16202B |
+| Jalan | #3A4756 |
+| Taman | #1F3A2E |
+| Air | #17384A |
+| Teks dan garis | #E8EDF2 |
+| Kartu | #1F2A37 |
+| Rute, pin, dan tombol | #E0447C |
+
+Di mode gelap, jendela bangunan menyala hangat. Tema mengikuti pengaturan sistem, memiliki tombol toggle, disimpan di `localStorage`, dan diterapkan tanpa kedip saat halaman dimuat.
 
 Huruf memakai **Overpass** untuk judul dan label peta, karena bernuansa rambu jalan. Teks panjang memakai **Source Sans 3**, minimal 16 px.
 

@@ -27,6 +27,8 @@ import {
 import { MAP_COPY } from "@/data/copy";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { DistrictInfoCard } from "@/components/ui/DistrictInfoCard";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { CityScenery, RiverBridges } from "@/components/map/CityScenery";
 import { DistrictIllustration } from "@/components/map/DistrictIllustrations";
 import { MapAvatar, type AvatarState } from "@/components/map/MapAvatar";
 import { getAssetUrl } from "@/lib/assetPath";
@@ -144,16 +146,22 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
 
       setPan((prev) => {
         if (!hasInitializedView) {
+          const headerReserve = 76;
+          const activeW = 2020;
+          const activeH = 1380;
           const fitZoom = clamp(
-            Math.min(rect.width / MAP_WIDTH, rect.height / MAP_HEIGHT) * 1.15,
+            Math.min(
+              (rect.width - 32) / activeW,
+              (rect.height - headerReserve - 24) / activeH
+            ),
             MIN_ZOOM,
             1.0
           );
           setZoom(fitZoom);
-          const centerWorld = { x: 1180, y: 780 };
+          const centerWorld = { x: 1160, y: 760 };
           const nextPan = {
             x: rect.width / 2 - centerWorld.x * fitZoom,
-            y: rect.height / 2 - centerWorld.y * fitZoom,
+            y: (rect.height + headerReserve) / 2 - centerWorld.y * fitZoom,
           };
           setHasInitializedView(true);
           return clampPan(nextPan, fitZoom, rect.width, rect.height);
@@ -278,18 +286,21 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
   );
 
   const handleResetView = useCallback(() => {
+    const headerReserve = 76;
+    const activeW = 2020;
+    const activeH = 1380;
     const fitZoom = clamp(
       Math.min(
-        containerSize.width / MAP_WIDTH,
-        containerSize.height / MAP_HEIGHT
-      ) * 1.15,
+        (containerSize.width - 32) / activeW,
+        (containerSize.height - headerReserve - 24) / activeH
+      ),
       MIN_ZOOM,
       1.0
     );
-    const centerWorld = { x: 1180, y: 780 };
+    const centerWorld = { x: 1160, y: 760 };
     const nextPan = {
       x: containerSize.width / 2 - centerWorld.x * fitZoom,
-      y: containerSize.height / 2 - centerWorld.y * fitZoom,
+      y: (containerSize.height + headerReserve) / 2 - centerWorld.y * fitZoom,
     };
     setZoom(fitZoom);
     setPan(
@@ -513,9 +524,6 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
     [screenToWorld]
   );
 
-  const selectedLabel = selectedDistrictId
-    ? copy.districts[selectedDistrictId]?.name
-    : null;
   const activeCard =
     isCardOpen && selectedDistrictId
       ? portfolio.cards[selectedDistrictId] ?? null
@@ -530,10 +538,10 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
   );
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden bg-[#E8EDE4] text-[#1F2A37]">
+    <div className="relative h-dvh w-screen overflow-hidden bg-[#E8EDE4] text-[#1F2A37] dark:bg-[#16202B] dark:text-[#E8EDF2]">
       {/* Top Bar (Responsive: 360px mobile menu + desktop inline controls) */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-3 sm:px-6">
-        <div className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur sm:px-4">
+        <div className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur dark:border-[#E8EDF2]/15 dark:bg-[#1F2A37]/95 sm:px-4">
           <span className="font-display text-base font-bold tracking-tight sm:hidden">
             {copy.shortTitle}
           </span>
@@ -543,10 +551,10 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
         </div>
 
         {/* Desktop controls */}
-        <div className="pointer-events-auto hidden items-center gap-2 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur sm:flex">
+        <div className="pointer-events-auto hidden items-center gap-2 rounded-xl border border-[#1F2A37]/15 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur dark:border-[#E8EDF2]/15 dark:bg-[#1F2A37]/95 sm:flex">
           <Link
             href={quickViewHref}
-            className="inline-flex min-h-11 items-center rounded-lg bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#E8EDF2] dark:text-[#16202B]"
           >
             {portfolio.ui.quickView}
           </Link>
@@ -555,18 +563,19 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               href={cvHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[#1F2A37]/20 px-3.5 py-2 text-sm font-semibold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[#1F2A37]/20 px-3.5 py-2 text-sm font-semibold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4] dark:border-[#E8EDF2]/20 dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
             >
               {portfolio.ui.downloadCv}
             </a>
           )}
-          <div className="flex items-center gap-1 border-l border-[#1F2A37]/15 pl-2">
+          <ThemeToggle />
+          <div className="flex items-center gap-1 border-l border-[#1F2A37]/15 pl-2 dark:border-[#E8EDF2]/15">
             <Link
               href="/"
               className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-sm font-semibold transition-colors ${
                 locale === "en"
-                  ? "bg-[#C2255C] text-white"
-                  : "text-[#1F2A37] hover:bg-[#E8EDE4]"
+                  ? "bg-[#C2255C] text-white dark:bg-[#E0447C]"
+                  : "text-[#1F2A37] hover:bg-[#E8EDE4] dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
               }`}
             >
               EN
@@ -575,8 +584,8 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               href="/id"
               className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-sm font-semibold transition-colors ${
                 locale === "id"
-                  ? "bg-[#C2255C] text-white"
-                  : "text-[#1F2A37] hover:bg-[#E8EDE4]"
+                  ? "bg-[#C2255C] text-white dark:bg-[#E0447C]"
+                  : "text-[#1F2A37] hover:bg-[#E8EDE4] dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
               }`}
             >
               ID
@@ -588,7 +597,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
         <div className="pointer-events-auto relative flex items-center gap-1.5 sm:hidden">
           <Link
             href={quickViewHref}
-            className="inline-flex min-h-11 items-center rounded-xl bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white shadow-sm"
+            className="inline-flex min-h-11 items-center rounded-xl bg-[#1F2A37] px-3.5 py-2 text-sm font-semibold text-white shadow-sm dark:bg-[#E8EDF2] dark:text-[#16202B]"
           >
             {portfolio.ui.quickView}
           </Link>
@@ -597,14 +606,14 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={copy.menuLabel}
             aria-expanded={isMobileMenuOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#1F2A37]/15 bg-white/95 text-lg font-bold text-[#1F2A37] shadow-sm backdrop-blur"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#1F2A37]/15 bg-white/95 text-lg font-bold text-[#1F2A37] shadow-sm backdrop-blur dark:border-[#E8EDF2]/15 dark:bg-[#1F2A37]/95 dark:text-[#E8EDF2]"
           >
             {isMobileMenuOpen ? "✕" : "≡"}
           </button>
 
           {isMobileMenuOpen && (
-            <div className="absolute right-0 top-13 z-40 w-48 rounded-2xl border border-[#1F2A37]/15 bg-white p-3 shadow-lg">
-              <p className="px-1 text-xs font-bold uppercase tracking-wider text-[#1F2A37]/60">
+            <div className="absolute right-0 top-13 z-40 w-52 rounded-2xl border border-[#1F2A37]/15 bg-white p-3 shadow-lg dark:border-[#E8EDF2]/15 dark:bg-[#1F2A37]">
+              <p className="px-1 text-xs font-bold uppercase tracking-wider text-[#1F2A37]/60 dark:text-[#E8EDF2]/60">
                 {copy.languageLabel}
               </p>
               <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -613,8 +622,8 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-bold ${
                     locale === "en"
-                      ? "bg-[#C2255C] text-white"
-                      : "bg-[#E8EDE4] text-[#1F2A37]"
+                      ? "bg-[#C2255C] text-white dark:bg-[#E0447C]"
+                      : "bg-[#E8EDE4] text-[#1F2A37] dark:bg-[#3A4756] dark:text-[#E8EDF2]"
                   }`}
                 >
                   EN
@@ -624,12 +633,15 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`inline-flex min-h-11 items-center justify-center rounded-xl text-sm font-bold ${
                     locale === "id"
-                      ? "bg-[#C2255C] text-white"
-                      : "bg-[#E8EDE4] text-[#1F2A37]"
+                      ? "bg-[#C2255C] text-white dark:bg-[#E0447C]"
+                      : "bg-[#E8EDE4] text-[#1F2A37] dark:bg-[#3A4756] dark:text-[#E8EDF2]"
                   }`}
                 >
                   ID
                 </Link>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#1F2A37]/10 pt-2 dark:border-[#E8EDF2]/10">
+                <ThemeToggle className="w-full" />
               </div>
               {cvHref && (
                 <a
@@ -637,7 +649,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#1F2A37]/20 text-sm font-bold text-[#1F2A37]"
+                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#1F2A37]/20 text-sm font-bold text-[#1F2A37] dark:border-[#E8EDF2]/20 dark:text-[#E8EDF2]"
                 >
                   {portfolio.ui.downloadCv}
                 </a>
@@ -650,15 +662,15 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
       {/* First-visit Hint */}
       {showFirstVisitHint && (
         <div className="pointer-events-none fixed inset-x-3 top-18 z-20 flex justify-center sm:top-20">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#1F2A37]/20 bg-white/95 py-1 pl-3.5 pr-1 shadow-md backdrop-blur">
-            <span className="text-sm font-semibold text-[#1F2A37]">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#1F2A37]/20 bg-white/95 py-1 pl-3.5 pr-1 shadow-md backdrop-blur dark:border-[#E8EDF2]/20 dark:bg-[#1F2A37]/95">
+            <span className="text-sm font-semibold text-[#1F2A37] dark:text-[#E8EDF2]">
               {copy.hint}
             </span>
             <button
               type="button"
               onClick={dismissHint}
               aria-label={portfolio.ui.closeCard}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-[#1F2A37]/70 hover:bg-[#E8EDE4]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-[#1F2A37]/70 hover:bg-[#E8EDE4] dark:text-[#E8EDF2]/70 dark:hover:bg-[#3A4756]"
             >
               ✕
             </button>
@@ -692,158 +704,93 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               fill={COLORS.land}
             />
 
-            {/* Parks (#BFD8B8) and Water (#9CCBD9) — flat city scenery */}
+            {/* Static 2.5D City Scenery: organic parks, winding river, trees, houses */}
+            <CityScenery />
+
+            {/* Road Network: Layer 1 - Outer edge casing (seamless junctions) */}
             <g aria-hidden="true">
-              {/* Northwest park */}
-              <rect
-                x={120}
-                y={100}
-                width={380}
-                height={230}
-                rx={28}
-                fill={COLORS.park}
-              />
-              {[
-                { tx: 190, ty: 170 },
-                { tx: 290, ty: 145 },
-                { tx: 390, ty: 210 },
-                { tx: 240, ty: 265 },
-              ].map((tree) => (
-                <g key={`${tree.tx}-${tree.ty}`}>
-                  <circle
-                    cx={tree.tx}
-                    cy={tree.ty}
-                    r={24}
-                    fill={COLORS.land}
-                    stroke={COLORS.ink}
-                    strokeOpacity={0.25}
-                    strokeWidth={3}
-                  />
-                  <circle
-                    cx={tree.tx}
-                    cy={tree.ty}
-                    r={14}
-                    fill={COLORS.park}
-                    stroke={COLORS.ink}
-                    strokeOpacity={0.3}
-                    strokeWidth={2}
-                  />
-                </g>
-              ))}
-
-              {/* Central green median near City Hall */}
-              <rect
-                x={920}
-                y={220}
-                width={390}
-                height={140}
-                rx={24}
-                fill={COLORS.park}
-                opacity={0.85}
-              />
-
-              {/* Eastern canal / lake */}
-              <path
-                d="M 2040 80 C 2160 150, 2120 260, 2240 340 L 2340 340 L 2340 80 Z"
-                fill={COLORS.water}
-              />
-              <rect
-                x={1940}
-                y={100}
-                width={290}
-                height={220}
-                rx={32}
-                fill={COLORS.water}
-              />
-
-              {/* Southwest pond */}
-              <rect
-                x={150}
-                y={820}
-                width={340}
-                height={210}
-                rx={36}
-                fill={COLORS.water}
-                opacity={0.9}
-              />
-              <rect
-                x={1320}
-                y={830}
-                width={360}
-                height={190}
-                rx={28}
-                fill={COLORS.park}
-                opacity={0.85}
-              />
-            </g>
-
-            {/* City Boundary Outline */}
-            <rect
-              x={16}
-              y={16}
-              width={MAP_WIDTH - 32}
-              height={MAP_HEIGHT - 32}
-              rx={24}
-              fill="none"
-              stroke={COLORS.ink}
-              strokeOpacity={0.12}
-              strokeWidth={4}
-            />
-
-            {/* Road Network (Outer casing + inner white road) */}
-            {ROAD_EDGES.map((edge) => {
-              const from = nodeLookup.get(edge.from);
-              const to = nodeLookup.get(edge.to);
-              if (!from || !to) return null;
-              const isBus =
-                edge.from.startsWith("bus_") && edge.to.startsWith("bus_");
-              return (
-                <g key={`${edge.from}-${edge.to}`}>
+              {ROAD_EDGES.map((edge) => {
+                const from = nodeLookup.get(edge.from);
+                const to = nodeLookup.get(edge.to);
+                if (!from || !to) return null;
+                const isBus =
+                  edge.from.startsWith("bus_") || edge.to.startsWith("bus_");
+                return (
                   <line
+                    key={`casing-${edge.from}-${edge.to}`}
                     x1={from.x}
                     y1={from.y}
                     x2={to.x}
                     y2={to.y}
                     stroke={COLORS.ink}
-                    strokeOpacity={0.18}
-                    strokeWidth={isBus ? 34 : 42}
+                    strokeOpacity={0.28}
+                    strokeWidth={isBus ? 38 : 48}
                     strokeLinecap="round"
                   />
+                );
+              })}
+            </g>
+
+            {/* Road Network: Layer 2 - Inner road surface (seamless junctions) */}
+            <g aria-hidden="true">
+              {ROAD_EDGES.map((edge) => {
+                const from = nodeLookup.get(edge.from);
+                const to = nodeLookup.get(edge.to);
+                if (!from || !to) return null;
+                const isBus =
+                  edge.from.startsWith("bus_") || edge.to.startsWith("bus_");
+                return (
                   <line
+                    key={`surface-${edge.from}-${edge.to}`}
                     x1={from.x}
                     y1={from.y}
                     x2={to.x}
                     y2={to.y}
                     stroke={COLORS.road}
-                    strokeWidth={isBus ? 26 : 34}
+                    strokeWidth={isBus ? 28 : 38}
                     strokeLinecap="round"
                   />
-                  {isBus && (
-                    <line
-                      x1={from.x}
-                      y1={from.y}
-                      x2={to.x}
-                      y2={to.y}
-                      stroke={COLORS.ink}
-                      strokeOpacity={0.35}
-                      strokeWidth={4}
-                      strokeDasharray="16 14"
-                      strokeLinecap="round"
-                    />
-                  )}
-                </g>
-              );
-            })}
+                );
+              })}
+            </g>
+
+            {/* Road Network: Layer 3 - Lane markings */}
+            <g aria-hidden="true">
+              {ROAD_EDGES.map((edge) => {
+                const from = nodeLookup.get(edge.from);
+                const to = nodeLookup.get(edge.to);
+                if (!from || !to) return null;
+                const isBus =
+                  edge.from.startsWith("bus_") && edge.to.startsWith("bus_");
+                return (
+                  <line
+                    key={`mark-${edge.from}-${edge.to}`}
+                    x1={from.x}
+                    y1={from.y}
+                    x2={to.x}
+                    y2={to.y}
+                    stroke={COLORS.ink}
+                    strokeOpacity={isBus ? 0.42 : 0.22}
+                    strokeWidth={isBus ? 4 : 3}
+                    strokeDasharray={isBus ? "16 14" : "18 18"}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+            </g>
+
+            {/* Bridges over the winding river */}
+            <RiverBridges />
 
             {/* Bus Route Label */}
             <text
               x={240}
-              y={1425}
+              y={1465}
               fill={COLORS.ink}
               fontSize={22}
               fontWeight={700}
               className="font-display"
-              opacity={0.75}
+              opacity={0.78}
             >
               {copy.busRouteLabel}
             </text>
@@ -854,21 +801,23 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                 points={routePointsAttr}
                 fill="none"
                 stroke={COLORS.accent}
-                strokeWidth={8}
+                strokeWidth={9}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray="14 10"
               />
             )}
 
-            {/* Flat Building Illustrations & Readable Labels */}
+            {/* 2.5D District Buildings & Readable Labels */}
             {DISTRICTS.map((district) => {
               const label = copy.districts[district.id];
               const isSelected = selectedDistrictId === district.id;
               const isHovered = hoveredDistrictId === district.id;
               const node = nodeLookup.get(district.nodeId);
               const isBusStop = district.id.startsWith("bus_");
-              const labelY = district.y + district.height - 20;
+              const labelY = isBusStop
+                ? district.y + district.height + 8
+                : district.y + district.height + 10;
 
               return (
                 <g
@@ -877,7 +826,6 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   tabIndex={0}
                   aria-label={`${label?.name ?? district.id} — ${label?.subtitle ?? ""}`}
                   onPointerDown={(e) => {
-                    // Prevent map pan when clicking a district
                     e.stopPropagation();
                   }}
                   onClick={(e) => {
@@ -892,23 +840,21 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                   }}
                   className="cursor-pointer outline-none focus-visible:outline-none"
                 >
-                  {/* Selection / hover highlight halo */}
                   {(isHovered || isSelected) && (
                     <rect
-                      x={district.x - 10}
-                      y={district.y - 10}
-                      width={district.width + 20}
-                      height={district.height + 20}
-                      rx={22}
+                      x={district.x - 14}
+                      y={district.y - 14}
+                      width={district.width + 28}
+                      height={district.height + 28}
+                      rx={24}
                       fill={COLORS.accent}
-                      fillOpacity={isHovered ? 0.14 : 0.08}
+                      fillOpacity={isHovered ? 0.16 : 0.09}
                       stroke={COLORS.accent}
                       strokeWidth={4}
                       strokeDasharray={isHovered ? "10 6" : undefined}
                     />
                   )}
 
-                  {/* Hit area so clicking anywhere on the district box works */}
                   <rect
                     x={district.x}
                     y={district.y}
@@ -920,31 +866,19 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
 
                   <DistrictIllustration
                     district={district}
+                    nodePoint={node}
                     isSelected={isSelected}
                     isHovered={isHovered}
                   />
 
-                  {/* Road entry dot */}
-                  {node && (
-                    <circle
-                      cx={node.x}
-                      cy={node.y}
-                      r={9}
-                      fill={isSelected ? COLORS.accent : COLORS.ink}
-                      stroke={COLORS.road}
-                      strokeWidth={2.5}
-                      opacity={isSelected ? 1 : 0.55}
-                    />
-                  )}
-
                   {/* High-contrast label plate, readable at 0.6x zoom */}
                   <rect
-                    x={district.x + district.width / 2 - (isBusStop ? 102 : 126)}
+                    x={district.x + district.width / 2 - (isBusStop ? 102 : 128)}
                     y={labelY - 22}
-                    width={isBusStop ? 204 : 252}
+                    width={isBusStop ? 204 : 256}
                     height={36}
                     rx={10}
-                    fill={isSelected || isHovered ? COLORS.accent : COLORS.road}
+                    fill={isSelected || isHovered ? COLORS.accent : COLORS.card}
                     stroke={isSelected || isHovered ? COLORS.accent : COLORS.ink}
                     strokeWidth={3}
                   />
@@ -952,7 +886,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
                     x={district.x + district.width / 2}
                     y={labelY + 3}
                     textAnchor="middle"
-                    fill={isSelected || isHovered ? COLORS.road : COLORS.ink}
+                    fill={isSelected || isHovered ? "#FFFFFF" : COLORS.ink}
                     fontSize={isBusStop ? 20 : 23}
                     fontWeight={700}
                     className="font-display pointer-events-none"
@@ -963,7 +897,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               );
             })}
 
-            {/* Flat Character Avatar (idle, lifted, walking) */}
+            {/* Flat Character Avatar (1.5x, rendered last so never covered by stops or labels) */}
             <MapAvatar
               x={avatarPos.x}
               y={avatarPos.y}
@@ -988,15 +922,15 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
         )}
       </AnimatePresence>
 
-      {/* Bottom Controls & Status */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 p-4 sm:p-6">
+      {/* Bottom Controls */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-start gap-3 p-4 sm:p-6">
         {/* Zoom Controls */}
-        <div className="pointer-events-auto flex flex-col gap-1.5 rounded-xl border border-[#1F2A37]/15 bg-white/95 p-1.5 shadow-sm backdrop-blur">
+        <div className="pointer-events-auto flex flex-col gap-1.5 rounded-xl border border-[#1F2A37]/15 bg-white/95 p-1.5 shadow-sm backdrop-blur dark:border-[#E8EDF2]/15 dark:bg-[#1F2A37]/95">
           <button
             type="button"
             onClick={() => handleZoomButton(ZOOM_STEP)}
             aria-label={copy.zoomInLabel}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-lg font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-lg font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4] dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
           >
             +
           </button>
@@ -1004,7 +938,7 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
             type="button"
             onClick={() => handleZoomButton(-ZOOM_STEP)}
             aria-label={copy.zoomOutLabel}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-lg font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-lg font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4] dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
           >
             −
           </button>
@@ -1013,29 +947,10 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
             onClick={handleResetView}
             aria-label={copy.resetViewLabel}
             title={copy.resetViewLabel}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4] dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
           >
             {Math.round(zoom * 100)}%
           </button>
-        </div>
-
-        {/* Hint / Current District Pill */}
-        <div className="pointer-events-auto rounded-xl border border-[#1F2A37]/15 bg-white/95 px-4 py-2.5 text-sm shadow-sm backdrop-blur sm:text-base">
-          {selectedLabel ? (
-            <span>
-              <span className="font-semibold text-[#1F2A37]/70">
-                {copy.selectedPrefix}{" "}
-              </span>
-              <span className="font-display font-bold text-[#C2255C]">
-                {selectedLabel}
-              </span>
-              <span className="ml-2 text-xs font-semibold text-[#1F2A37]/60">
-                ({copy.avatarStates[avatarState]})
-              </span>
-            </span>
-          ) : (
-            <span className="font-medium text-[#1F2A37]/80">{copy.hint}</span>
-          )}
         </div>
       </div>
     </div>

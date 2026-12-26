@@ -40,24 +40,25 @@ export function MapAvatar({
       aria-valuetext={stateLabel}
     >
       {/* Invisible touch/pointer hit area (>= 44px) */}
-      <circle cx={0} cy={-16} r={44} fill="transparent" />
+      <circle cx={0} cy={-26} r={54} fill="transparent" />
 
-      {/* Ground shadow */}
-      <motion.ellipse
-        cx={0}
-        cy={6}
-        rx={20}
-        ry={8}
-        fill={COLORS.ink}
-        animate={{
-          opacity: isLifted ? 0.22 : 0.16,
-          scale: isLifted ? 0.88 : 1,
-        }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
-      />
+      <g transform="scale(1.5)">
+        {/* Ground shadow */}
+        <motion.ellipse
+          cx={0}
+          cy={6}
+          rx={20}
+          ry={8}
+          fill={COLORS.shadow}
+          animate={{
+            opacity: isLifted ? 0.28 : 0.2,
+            scale: isLifted ? 0.88 : 1,
+          }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
+        />
 
-      {/* Character body group (only transform & opacity animated) */}
-      <motion.g
+        {/* Character body group (only transform & opacity animated) */}
+        <motion.g
         animate={
           prefersReducedMotion
             ? { y: isLifted ? -12 : 0, scale: isLifted ? 1.1 : 1 }
@@ -216,7 +217,8 @@ export function MapAvatar({
         {/* Eyes */}
         <circle cx={-4.5} cy={-44} r={1.8} fill={COLORS.ink} />
         <circle cx={4.5} cy={-44} r={1.8} fill={COLORS.ink} />
-      </motion.g>
+        </motion.g>
+      </g>
     </g>
   );
 }

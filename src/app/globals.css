@@ -1,8 +1,33 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --font-display: "Overpass";
   --font-body: "Source Sans 3";
+  --map-land: #e8ede4;
+  --map-road: #ffffff;
+  --map-card: #ffffff;
+  --map-park: #bfd8b8;
+  --map-water: #9ccbd9;
+  --map-ink: #1f2a37;
+  --map-accent: #c2255c;
+  --map-window: #9ccbd9;
+  --map-side: #d3dbd0;
+  --map-shadow: #1f2a37;
+}
+
+.dark {
+  --map-land: #16202b;
+  --map-road: #3a4756;
+  --map-card: #1f2a37;
+  --map-park: #1f3a2e;
+  --map-water: #17384a;
+  --map-ink: #e8edf2;
+  --map-accent: #e0447c;
+  --map-window: #fbbf24;
+  --map-side: #283546;
+  --map-shadow: #0b1118;
 }
 
 @layer base {
@@ -11,8 +36,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #e8ede4;
-    color: #1f2a37;
+    background-color: var(--map-land);
+    color: var(--map-ink);
     font-family: var(--font-body), system-ui, -apple-system, sans-serif;
     font-size: 16px;
   }

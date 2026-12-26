@@ -66,12 +66,13 @@ Repo simrs-salis bersifat publik. Sebelum ditautkan, pastikan tidak ada kode kan
 - Tiap distrik punya URL sendiri yang bisa dibuka langsung.
 - Quick view, unduh CV, serta tautan email, LinkedIn, dan GitHub.
 - Bahasa Inggris sebagai default, Indonesia di /id.
+- Mode gelap (dark mode) mengikuti pengaturan sistem, dengan tombol toggle dan penyimpanan pilihan.
 
 Media tiap project pribadi fleksibel dan diatur lewat satu file data: ada URL demo, tampil tombol **Live demo**; ada screenshot dari lokal, tampil galeri; keduanya boleh sekaligus; jika kosong, tampil teks dan tautan repo saja.
 
 **Nanti (v2)**
 
-- Animasi suasana kota, pencarian lokasi, mode gelap, dan domain pribadi.
+- Animasi suasana kota, pencarian lokasi, dan domain pribadi.
 
 Di luar cakupan: Google Maps API, 3D, backend, database, dan form kontak.
 

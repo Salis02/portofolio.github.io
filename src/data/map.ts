@@ -39,12 +39,16 @@ export const ZOOM_STEP = 0.2;
 export const MAX_WALK_DURATION_MS = 1500;
 
 export const COLORS = {
-  land: "#E8EDE4",
-  road: "#FFFFFF",
-  park: "#BFD8B8",
-  water: "#9CCBD9",
-  ink: "#1F2A37",
-  accent: "#C2255C",
+  land: "var(--map-land)",
+  road: "var(--map-road)",
+  card: "var(--map-card)",
+  park: "var(--map-park)",
+  water: "var(--map-water)",
+  ink: "var(--map-ink)",
+  accent: "var(--map-accent)",
+  window: "var(--map-window)",
+  side: "var(--map-side)",
+  shadow: "var(--map-shadow)",
 } as const;
 
 /**

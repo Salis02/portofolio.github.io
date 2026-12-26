@@ -561,11 +561,11 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
           {cvHref && (
             <a
               href={cvHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg border border-[#1F2A37]/20 px-3.5 py-2 text-sm font-semibold text-[#1F2A37] transition-colors hover:bg-[#E8EDE4] dark:border-[#E8EDF2]/20 dark:text-[#E8EDF2] dark:hover:bg-[#3A4756]"
+              download="CV_Salis_Nizar_Qomaruzaman.pdf"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#C2255C]/30 bg-[#C2255C]/10 px-3.5 py-2 text-sm font-bold text-[#C2255C] transition-colors hover:bg-[#C2255C] hover:text-white dark:border-[#E0447C]/40 dark:bg-[#E0447C]/15 dark:text-[#E0447C] dark:hover:bg-[#E0447C] dark:hover:text-white"
             >
-              {portfolio.ui.downloadCv}
+              <span aria-hidden="true">↓</span>
+              <span>{portfolio.ui.downloadCv}</span>
             </a>
           )}
           <ThemeToggle />
@@ -646,12 +646,12 @@ export function CityMapPrototype({ locale }: CityMapPrototypeProps) {
               {cvHref && (
                 <a
                   href={cvHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download="CV_Salis_Nizar_Qomaruzaman.pdf"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#1F2A37]/20 text-sm font-bold text-[#1F2A37] dark:border-[#E8EDF2]/20 dark:text-[#E8EDF2]"
+                  className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#C2255C] text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-[#E0447C]"
                 >
-                  {portfolio.ui.downloadCv}
+                  <span aria-hidden="true">↓</span>
+                  <span>{portfolio.ui.downloadCv}</span>
                 </a>
               )}
             </div>

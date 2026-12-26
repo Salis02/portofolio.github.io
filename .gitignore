@@ -4,3 +4,9 @@ out/
 next-env.d.ts
 .DS_Store
 *.tsbuildinfo
+
+# Internal planning, spec, and raw CV source files
+docs/*.md
+docs/*.pdf
+document/
+map.md

@@ -243,11 +243,11 @@ export function DistrictDetailView({
               {detail.contactDetails.cvUrl && (
                 <a
                   href={getAssetUrl(detail.contactDetails.cvUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-[#C2255C] px-4 py-2 font-display text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-[#E0447C]"
+                  download="CV_Salis_Nizar_Qomaruzaman.pdf"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#C2255C] px-4 py-2 font-display text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-[#E0447C]"
                 >
-                  {ui.downloadCv} (PDF)
+                  <span aria-hidden="true">↓</span>
+                  <span>{ui.downloadCv} (PDF)</span>
                 </a>
               )}
             </div>
